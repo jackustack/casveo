@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/jackustack/casveo/security/advisories/new
+    about: |
+      Report a security vulnerability privately via GitHub Security Advisories.
+      Do NOT open a public issue for security concerns.
+  - name: Documentation
+    url: https://docs.casveo.com
+    about: Browse the product documentation.

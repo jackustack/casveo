@@ -1,0 +1,36 @@
+name: Triage New Issues
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on new issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const isSecurity = context.payload.issue.body
+              ?.toLowerCase().includes('data that shouldn\'t be visible');
+            const message = isSecurity
+              ? `## This looks like it may involve a data access issue.\n\n` +
+                `We're treating this as high priority. Our team will review ` +
+                `within 24 hours.\n\n` +
+                `If this involves a security vulnerability, please also report ` +
+                `it privately via our ` +
+                `[responsible disclosure process](../../SECURITY.md).`
+              : `## Thanks for the report!\n\n` +
+                `We've received your issue and will triage it shortly. ` +
+                `We aim to provide an initial response within 7 days.\n\n` +
+                `For urgent issues, you can also reach us at ` +
+                `support@casveo.com.`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: message
+            });
