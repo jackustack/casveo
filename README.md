@@ -1,33 +1,42 @@
-# Casveo Case Management
+# Legal Case Management Platform — Public Audit
 
-Case management platform built for immigration law firms.
+> Security architecture, data model, and API contracts for a multi-tenant legal case management SaaS built on Supabase + Next.js.
 
-## About
+This repository is a **curated public mirror** of the platform's architecture and security model. It does not contain application source code.
 
-Casveo is a multi-tenant case management platform designed specifically for immigration law practices. It handles the full attorney workflow: client intake, matter tracking, USCIS form preparation (I-130, I-485, I-765, I-131, I-589, G-28), deadline management, document storage, billing, and daily briefings.
+---
 
-Built for attorneys, paralegals, and firm administrators who need a single command center for their daily work. Each firm's data is fully isolated with role-based access control and multi-factor authentication.
+## What's Here
 
-## This Repository
+| Directory | Contents |
+|-----------|----------|
+| `schema/` | Sanitized database migrations and extracted RLS policies |
+| `security/` | Auth architecture, data handling practices, multi-tenancy model |
+| `api/` | OpenAPI spec for the public API surface |
+| `pdf-service/` | FastAPI contract for the PDF form-filling microservice |
 
-This repository contains public documentation, issue tracking, and security policy for Casveo. The application source code is maintained in a private repository.
+---
 
-We welcome bug reports and feature requests via GitHub Issues. We do not accept code contributions via pull request.
+## Stack Overview
 
-## Links
+- **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4
+- **Database:** Supabase (PostgreSQL) with Row Level Security on every table
+- **Auth:** Supabase Auth (email/password + TOTP MFA)
+- **File Storage:** Supabase Storage with firm-scoped RLS
+- **PDF Engine:** Python FastAPI microservice (USCIS form filling)
+- **Email:** Resend (transactional + daily digest)
+- **Deployment:** Vercel (Next.js) + Railway (PDF service)
 
-- Product website: [casveo.com](https://casveo.com)
-- Documentation: [docs.casveo.com](https://docs.casveo.com)
-- Status page: [status.casveo.com](https://status.casveo.com)
-- Security policy: [SECURITY.md](./SECURITY.md)
-- Changelog: [CHANGELOG.md](./CHANGELOG.md)
+---
 
-## Security
+## Multi-Tenancy Model
 
-To report a security vulnerability, see [SECURITY.md](./SECURITY.md).
+Every table includes a `firm_id` foreign key. Row Level Security policies enforce complete tenant isolation at the database level — no application-layer filtering required.
+
+See [`security/multi-tenancy.md`](security/multi-tenancy.md) for the full isolation model.
+
+---
 
 ## License
 
-This documentation is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-The application source code is proprietary and confidential.
+Architecture documentation is provided for audit and review purposes. The application source code is proprietary and not included in this repository.

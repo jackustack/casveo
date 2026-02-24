@@ -1,0 +1,358 @@
+openapi: 3.1.0
+info:
+  title: Legal Case Management API
+  description: |
+    REST API for a multi-tenant legal case management platform.
+    All endpoints require authentication via Supabase Auth (JWT in cookie).
+    Data is scoped to the authenticated user's firm via Row Level Security.
+  version: 0.1.0
+  contact:
+    name: Security
+    url: https://github.com/unifiedstack/legal-case-management-audit
+
+servers:
+  - url: https://{domain}/api
+    description: Production
+    variables:
+      domain:
+        default: example.vercel.app
+
+security:
+  - supabaseAuth: []
+
+components:
+  securitySchemes:
+    supabaseAuth:
+      type: http
+      scheme: bearer
+      description: Supabase JWT (typically sent via httpOnly cookie, not Authorization header)
+
+  schemas:
+    Matter:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        client_id: { type: string, format: uuid }
+        matter_number: { type: string }
+        title: { type: string }
+        practice_area: { type: string, enum: [immigration, family, other] }
+        case_type: { type: string }
+        status: { type: string, enum: [active, pending, closed, archived] }
+        opened_date: { type: string, format: date }
+        assigned_to: { type: string, format: uuid }
+        notes: { type: string }
+
+    Client:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        first_name: { type: string }
+        last_name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        a_number: { type: string, description: "USCIS A-Number" }
+        country_of_birth: { type: string }
+        nationality: { type: string }
+
+    Deadline:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        matter_id: { type: string, format: uuid }
+        title: { type: string }
+        due_date: { type: string, format: date }
+        type: { type: string, enum: [deadline, court_date, meeting, reminder] }
+        priority: { type: string, enum: [urgent, high, normal, low] }
+        status: { type: string, enum: [pending, completed, dismissed] }
+
+    Invoice:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        matter_id: { type: string, format: uuid }
+        client_id: { type: string, format: uuid }
+        invoice_number: { type: string }
+        status: { type: string, enum: [draft, sent, paid, overdue, cancelled] }
+        subtotal: { type: number }
+        total: { type: number }
+        due_date: { type: string, format: date }
+
+    TimeEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        matter_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        description: { type: string }
+        hours: { type: number }
+        rate: { type: number }
+        is_billable: { type: boolean }
+        date: { type: string, format: date }
+
+    IntakeSubmission:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        firm_id: { type: string, format: uuid }
+        form_template: { type: string }
+        data: { type: object }
+        status: { type: string, enum: [new, reviewed, converted, dismissed] }
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+
+paths:
+  /matters:
+    get:
+      summary: List matters
+      description: Returns all matters for the authenticated user's firm
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, pending, closed, archived] }
+        - name: assigned_to
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: List of matters
+        "401":
+          description: Unauthorized
+    post:
+      summary: Create a matter
+      responses:
+        "201":
+          description: Matter created
+        "401":
+          description: Unauthorized
+
+  /matters/{id}:
+    get:
+      summary: Get matter by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Matter details
+        "404":
+          description: Not found
+
+  /clients:
+    get:
+      summary: List clients
+      responses:
+        "200":
+          description: List of clients
+    post:
+      summary: Create a client
+      responses:
+        "201":
+          description: Client created
+
+  /clients/{id}:
+    get:
+      summary: Get client by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Client details
+
+  /deadlines:
+    get:
+      summary: List deadlines
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, completed, dismissed] }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: List of deadlines
+    post:
+      summary: Create a deadline
+      responses:
+        "201":
+          description: Deadline created
+
+  /documents:
+    get:
+      summary: List documents
+      parameters:
+        - name: matter_id
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: List of documents
+    post:
+      summary: Upload a document
+      responses:
+        "201":
+          description: Document uploaded
+
+  /invoices:
+    get:
+      summary: List invoices
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, sent, paid, overdue, cancelled] }
+      responses:
+        "200":
+          description: List of invoices
+    post:
+      summary: Create an invoice
+      responses:
+        "201":
+          description: Invoice created
+
+  /invoices/{id}:
+    get:
+      summary: Get invoice by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Invoice details
+    patch:
+      summary: Update invoice (status transitions, notes)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Invoice updated
+
+  /time-entries:
+    get:
+      summary: List time entries
+      parameters:
+        - name: matter_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: unbilled
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of time entries
+    post:
+      summary: Log a time entry
+      responses:
+        "201":
+          description: Time entry created
+
+  /intake:
+    post:
+      summary: Submit a client intake form (public, no auth required)
+      security: []
+      description: |
+        Accepts anonymous intake submissions. Requires Cloudflare Turnstile
+        token for spam prevention. The firm_id is resolved from the form's
+        firm slug.
+      responses:
+        "201":
+          description: Submission received
+        "429":
+          description: Rate limited
+
+  /intake/submissions:
+    get:
+      summary: List intake submissions for review
+      responses:
+        "200":
+          description: List of submissions
+
+  /forms/fill:
+    post:
+      summary: Fill a USCIS PDF form with client data
+      description: |
+        Proxies to the Python PDF service. Accepts a form type and client ID,
+        returns a filled PDF. See pdf-service/api-contract.md for details.
+      responses:
+        "200":
+          description: Filled PDF returned
+        "502":
+          description: PDF service unavailable
+
+  /settings/firm:
+    get:
+      summary: Get firm settings
+      responses:
+        "200":
+          description: Firm settings
+    patch:
+      summary: Update firm settings (admin only)
+      responses:
+        "200":
+          description: Settings updated
+        "403":
+          description: Not an admin
+
+  /settings/users:
+    get:
+      summary: List firm users (admin only)
+      responses:
+        "200":
+          description: List of users
+
+  /settings/users/{id}:
+    patch:
+      summary: Update user role or status (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: User updated
+        "403":
+          description: Not an admin
+
+  /settings/invites:
+    get:
+      summary: List pending invites
+      responses:
+        "200":
+          description: List of invites
+    post:
+      summary: Invite a user to the firm
+      responses:
+        "201":
+          description: Invite sent
+
+  /digest:
+    post:
+      summary: Trigger daily briefing email (cron-authenticated)
+      security: []
+      description: Requires CRON_SECRET header for authentication
+      responses:
+        "200":
+          description: Digest sent
+        "401":
+          description: Invalid cron secret

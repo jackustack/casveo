@@ -1,72 +1,27 @@
 # Security Policy
 
-We take security seriously. Casveo handles sensitive client data including immigration PII, A-numbers, legal matter details, and attorney-client communications. Protecting this data is our highest priority.
-
-## Supported Versions
-
-| Version | Supported |
-| ------- | --------- |
-| Current production release | Yes |
-| All prior versions | No |
-
-We only patch the current production version. If you are running an older version, please upgrade before reporting.
-
 ## Reporting a Vulnerability
 
-**Email:** security@casveo.com
+If you discover a security vulnerability in our architecture or implementation, please report it responsibly:
 
-**Do NOT open a public GitHub issue for security vulnerabilities.**
-
-Please include in your report:
-
-- Description of the vulnerability
-- Steps to reproduce
-- Potential impact
-- Any suggested fixes (optional)
-
-**Our commitments:**
-
-- Acknowledge your report within **48 hours**
-- Provide an initial assessment within **7 days**
-- Patch critical vulnerabilities within **72 hours** of confirmation
-- Keep you informed of progress throughout
-- Credit you in our release notes (if you want it)
-
-You can also report vulnerabilities privately via [GitHub Security Advisories](https://github.com/jackustack/casveo/security/advisories/new).
-
-## Safe Harbor
-
-We will not take legal action against security researchers who:
-
-- Report through our responsible disclosure process
-- Do not access, modify, or delete user data
-- Do not degrade service availability
-- Do not use findings for personal gain
+1. **Do NOT** open a public issue
+2. Email security concerns to the repository owner
+3. Include a description of the vulnerability and steps to reproduce
+4. Allow 72 hours for an initial response
 
 ## Scope
 
-**In scope:**
+This repository contains architecture documentation and sanitized schema only. Vulnerabilities in the following are in scope:
 
-- Web application
-- REST API endpoints
-- Android and iOS mobile apps
-- Authentication and session management
-- Multi-tenant data isolation
+- RLS policy logic (tenant isolation bypasses)
+- Auth flow design flaws
+- Data exposure in the API contract
+- Missing security controls in the documented architecture
 
-**Out of scope:**
+## Security Architecture
 
-- Social engineering of staff
-- Physical security attacks
-- Third-party infrastructure (Supabase, Vercel, Railway) -- report those directly to the respective vendor
+For details on how the platform handles security, see:
 
-## Bug Bounty
-
-We do not currently offer a paid bug bounty program. We offer public acknowledgment for valid reports.
-
-## Preferred Language
-
-English.
-
-## PGP Key
-
-PGP key available on request via security@casveo.com.
+- [`security/auth-architecture.md`](security/auth-architecture.md) — Authentication and authorization model
+- [`security/data-handling.md`](security/data-handling.md) — Data protection and handling practices
+- [`security/multi-tenancy.md`](security/multi-tenancy.md) — Tenant isolation via RLS
